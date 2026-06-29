@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Puzzle IA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div id="bg-desfocado" class="bg-animado">
+        <div id="tabuleiro-bg"></div>
+    </div>
+
+    <div class="container text-center position-relative z-3" style="max-width: 800px; margin-top: 5vh;">
+
+        <section id="tela-menu" class="card p-5 shadow-lg mb-4 bg-white bg-opacity-75">
+            <h1 class="display-4 fw-bold text-primary">8-Puzzle</h1>
+            <p class="lead">Desafie sua mente ou veja os algoritmos de busca resolverem!</p>
+            <div class="d-grid gap-3 mt-4 col-8 mx-auto">
+                <button class="btn btn-primary btn-lg shadow"
+                    onclick="navegarPara('tela-config-jogador')">Jogar</button>
+                <button class="btn btn-outline-dark btn-lg shadow bg-white"
+                    onclick="navegarPara('tela-config-ia')">Rodar Algoritmo</button>
+            </div>
+        </section>
+
+        <section id="tela-config-jogador" class="card p-5 shadow mb-4 d-none">
+            <h3 class="mb-4">Escolha a Dificuldade</h3>
+            <div class="d-flex flex-column gap-2 col-8 mx-auto mb-4">
+                <button class="btn btn-outline-success" onclick="jogar('F')">Fácil (3x3)</button>
+                <button class="btn btn-outline-warning text-dark" onclick="jogar('M')">Média (3x3)</button>
+                <button class="btn btn-outline-danger" onclick="jogar('D')">Difícil (3x3)</button>
+                <button class="btn btn-outline-info text-dark" onclick="jogar('A')">Aleatório</button>
+            </div>
+            <button class="btn btn-link text-secondary" onclick="navegarPara('tela-menu')">Voltar</button>
+        </section>
+
+        <section id="tela-config-ia" class="card p-5 shadow mb-4 d-none">
+            <h3 class="mb-4">Configurar Busca</h3>
+            <div class="row g-3 text-start col-10 mx-auto mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Algoritmo:</label>
+                    <select id="ia-algoritmo" class="form-select">
+                        <option value="astar">A* (A-Estrela)</option>
+                        <option value="bpm">Busca Pelo Melhor Primeiro</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Dificuldade:</label>
+                    <select id="ia-dificuldade" class="form-select">
+                        <option value="F">Fácil</option>
+                        <option value="M" selected>Média</option>
+                        <option value="D">Difícil</option>
+                        <option value="A">Aleatória</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-grid gap-2 col-6 mx-auto">
+                <button class="btn btn-dark btn-lg shadow" onclick="iniciarBusca()">Iniciar Busca</button>
+                <button class="btn btn-link text-secondary" onclick="navegarPara('tela-menu')">Voltar</button>
+            </div>
+        </section>
+
+        <section id="tela-jogo" class="card p-4 shadow mb-4 d-none">
+            <div class="row text-center mb-3">
+                <div class="col">Tempo<br><strong id="txt-cronometro">00:00</strong></div>
+                <div class="col">Movimentos<br><strong id="txt-movimentos">0</strong></div>
+                <div class="col">Dificuldade<br><strong id="txt-dificuldade">-</strong></div>
+            </div>
+            <div class="d-flex justify-content-center my-3">
+                <div id="tabuleiro"></div>
+            </div>
+            <div id="controles-jogo" class="d-flex justify-content-center gap-2 mt-3 flex-wrap d-none">
+                <button class="btn btn-primary" onclick="jogar(difAtual)">Reembaralhar</button>
+                <button class="btn btn-danger" onclick="navegarPara('tela-menu')">Desistir</button>
+                <div class="w-100 mt-2"></div>
+                <select id="select-assumir-alg" class="form-select w-auto d-inline-block">
+                    <option value="astar">A*</option>
+                    <option value="bpm">Melhor Primeiro</option>
+                </select>
+                <button class="btn btn-warning text-dark fw-bold" onclick="assumirIA()">Deixar Algoritmo
+                    Assumir</button>
+            </div>
+            <div id="txt-ia-status" class="text-success fw-bold mt-2 d-none">Calculando...</div>
+        </section>
+
+        <section id="tela-resultado" class="card p-5 shadow mb-4 d-none">
+            <h2 id="titulo-resultado" class="text-success mb-3">PARABÉNS!</h2>
+            <div class="text-start bg-light p-4 rounded border mb-4">
+                <p><strong>Tempo Total:</strong> <span id="res-tempo">-</span></p>
+                <p><strong>Movimentos Realizados:</strong> <span id="res-movimentos">-</span></p>
+                <div id="dados-cientificos-ia" class="d-none">
+                    <p><strong>Nós Expandidos:</strong> <span id="res-expandidos">-</span></p>
+                    <p><strong>Nós Gerados:</strong> <span id="res-gerados">-</span></p>
+                </div>
+                <hr>
+                <p class="text-center mb-0" id="res-comparativo"></p>
+            </div>
+            <div class="d-grid gap-2 col-8 mx-auto">
+                <button class="btn btn-primary mt-2 shadow" onclick="navegarPara('tela-menu')">Voltar para o
+                    Menu</button>
+            </div>
+        </section>
+
+        <section id="tela-resultado-ia" class="card p-5 shadow mb-4 d-none">
+            <h2 class="mb-4 text-primary">Resultado</h2>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="bg-light p-3 rounded">
+                        <p class="text-muted mb-2">Algoritmo</p>
+                        <p class="h5 mb-0" id="res-ia-algoritmo">-</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="bg-light p-3 rounded">
+                        <p class="text-muted mb-2">Dificuldade</p>
+                        <p class="h5 mb-0" id="res-ia-dificuldade">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="bg-success bg-opacity-10 p-3 rounded border border-success">
+                        <p class="text-muted mb-2">Tempo</p>
+                        <p class="h5 mb-0" id="res-ia-tempo">-</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="bg-info bg-opacity-10 p-3 rounded border border-info">
+                        <p class="text-muted mb-2">Movimentos</p>
+                        <p class="h5 mb-0" id="res-ia-movimentos">-</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="bg-warning bg-opacity-10 p-3 rounded border border-warning">
+                        <p class="text-muted mb-2">Nós Expandidos</p>
+                        <p class="h5 mb-0" id="res-ia-expandidos">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="bg-danger bg-opacity-10 p-3 rounded border border-danger">
+                        <p class="text-muted mb-2">Nós Gerados</p>
+                        <p class="h5 mb-0" id="res-ia-gerados">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="d-grid gap-2 col-8 mx-auto">
+                <button class="btn btn-outline-primary shadow-sm" onclick="abrirReplay()">Ver Replay da Solução</button>
+                <button class="btn btn-outline-dark shadow-sm" onclick="abrirArvore()">Ver Árvore de Busca</button>
+                <button class="btn btn-primary mt-2 shadow" onclick="navegarPara('tela-menu')">Voltar para o
+                    Menu</button>
+            </div>
+        </section>
+
+        <section id="tela-replay" class="card p-4 shadow mb-4 d-none">
+            <h2 class="mb-4 text-primary">Replay da Solução</h2>
+            <div class="row mb-4">
+                <div class="col-md-8 offset-md-2">
+                    <div class="text-center mb-3">
+                        <p class="text-muted mb-2"><strong id="replay-passo-info">Passo 0 / 0</strong></p>
+                        <div id="replay-tabuleiro" class="mx-auto"></div>
+                    </div>
+                    <div class="mb-4">
+                        <input type="range" class="form-range" id="replay-slider" min="0" max="0" value="0"
+                            onchange="mudarPasso(this.value)">
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">Passo 0</small>
+                            <small class="text-muted" id="replay-total">Passo 0</small>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="irPrimeiro()">Primeiro</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="irAnterior()">Anterior</button>
+                        <button class="btn btn-sm btn-outline-success" id="btn-play-pause-replay"
+                            onclick="alternarPlay()">Play</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="irProximo()">Próximo</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="irUltimo()">Último</button>
+                    </div>
+                </div>
+            </div>
+            <div class="d-grid gap-2 col-6 mx-auto">
+                <button class="btn btn-primary" onclick="navegarPara('tela-resultado-ia')">Voltar aos
+                    Resultados</button>
+            </div>
+        </section>
+    </div>
+
+    <section id="tela-arvore-busca" class="d-none">
+        <div id="arvore-topbar">
+            <div class="arvore-topbar-left">
+                <button class="btn btn-sm btn-outline-light" onclick="navegarPara('tela-resultado-ia')">←
+                    Voltar</button>
+                <h5 class="mb-0 ms-3 text-white">Árvore de Busca</h5>
+            </div>
+            <div class="arvore-topbar-right">
+                <span class="badge arvore-badge bg-success">Solução</span>
+                <span class="badge arvore-badge bg-secondary">Gerado</span>
+                <span class="badge arvore-badge bg-warning text-dark">Expandido</span>
+            </div>
+        </div>
+        <div id="cy-container">
+            <div id="cy"></div>
+        </div>
+        <div id="nodo-info-container" class="d-none">
+            <button class="btn btn-sm btn-outline-secondary mb-3 w-100" onclick="toggleInfoPanel()">✕ Fechar</button>
+            <h6 class="fw-bold">Nó Selecionado</h6>
+            <hr>
+            <p class="mb-1"><strong>Tipo:</strong> <span id="nodo-tipo">-</span></p>
+            <p class="mb-1"><strong>ID:</strong> <span id="nodo-id">-</span></p>
+            <p class="mb-1"><strong>G (Custo):</strong> <span id="nodo-g">-</span></p>
+            <p class="mb-1"><strong>H (Heurística):</strong> <span id="nodo-h">-</span></p>
+            <p class="mb-3"><strong>F (Total):</strong> <span id="nodo-f">-</span></p>
+            <p class="mb-1"><strong>Estado:</strong></p>
+            <div id="nodo-tabuleiro" class="tabuleiro-pequeno mx-auto"></div>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+    <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+body {
+    background-color: #f0f2f5;
+    overflow-x: hidden;
+}
+
+.bg-animado {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.15;
+    filter: blur(8px);
+    pointer-events: none;
+}
+
+#tabuleiro, #tabuleiro-bg {
+    display: grid;
+    grid-template-columns: repeat(3, 90px);
+    grid-template-rows: repeat(3, 90px);
+    gap: 8px;
+    background-color: #343a40;
+    padding: 10px;
+    border-radius: 12px;
+    transition: background-color 0.5s ease;
+}
+
+#tabuleiro.ia-resolvendo {
+    background-color: #198754;
+    box-shadow: 0 0 20px rgba(25, 135, 84, 0.5);
+}
+
+.tile, .vazio {
+    width: 100%; height: 100%;
+    font-size: 2.2rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    transition: transform 0.1s;
+}
+
+.tile {
+    background-color: white;
+    color: #333;
+    border: 2px solid #ccc;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.tile:active { transform: scale(0.95); }
+
+.vazio {
+    background-color: transparent;
+    border: none;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+#replay-tabuleiro {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    grid-template-rows: repeat(3, 80px);
+    gap: 8px;
+    background-color: #343a40;
+    padding: 12px;
+    border-radius: 10px;
+    margin: 0 auto;
+}
+
+.replay-tile, .replay-vazio {
+    width: 100%; height: 100%;
+    font-size: 2rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.replay-tile {
+    background-color: white;
+    color: #333;
+    border: 2px solid #ccc;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.replay-vazio {
+    background-color: transparent;
+    border: none;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+}
+
+#replay-slider { cursor: pointer; }
+
+.tabuleiro-pequeno {
+    display: grid;
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 4px;
+    background-color: #343a40;
+    padding: 6px;
+    border-radius: 6px;
+    margin: 0 auto;
+}
+
+.tabuleiro-pequeno .tile, .tabuleiro-pequeno .vazio {
+    width: 100%; height: 100%;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tabuleiro-pequeno .tile {
+    background-color: white;
+    color: #333;
+    border: 1px solid #ccc;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.tabuleiro-pequeno .vazio {
+    background-color: transparent;
+    border: none;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.1);
+}
+
+#tela-arvore-busca {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #1e1e2e;
+    display: flex;
+    flex-direction: column;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#arvore-topbar {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    background: linear-gradient(90deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+.arvore-topbar-left { display: flex; align-items: center; }
+.arvore-topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.arvore-badge { font-size: 0.72rem; padding: 5px 10px; }
+
+#cy-container {
+    flex: 1 1 0;
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    margin: 0; padding: 0;
+}
+
+#cy {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#nodo-info-container {
+    position: fixed;
+    top: 62px; right: 16px;
+    width: 240px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    padding: 16px;
+    z-index: 10000;
+    font-size: 0.85rem;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+}
+
+.texto-ia-add {
+    color: #198754;
+    font-weight: bold;
+    margin-left: 10px;
+}
